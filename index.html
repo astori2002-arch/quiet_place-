@@ -597,10 +597,15 @@
     }
 
     function registerUser() {
+        function registerUser() {
       const raw = document.getElementById('usernameInput').value.trim();
       const err = document.getElementById('userError');
       if (!raw) {
-  if (takenNames.includes(raw.toLowerCase())) {
+        err.textContent = 'Введи смайлик или ник.';
+        err.style.display = 'block';
+        return;
+      }
+      if (takenNames.includes(raw.toLowerCase())) {
         err.textContent = 'Этот юзернейм уже занят — добавь смайлик или цифру, чтобы он стал уникальным.';
         err.style.display = 'block';
         return;
@@ -610,7 +615,8 @@
       currentUser = `${raw} #${uniqueTag}`;
       document.getElementById('displayUser').textContent = currentUser;
       document.getElementById('onboarding').style.display = 'none';
-    }
+        }
+      
 
     function switchTab(tabName, btn) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
