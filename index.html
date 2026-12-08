@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ТихоМесто — пространство без давления</title>
+  <style>
+    :root {
+      --bg: #13111c;
+      --surface: #1e1b2e;
+      --surface-2: #28243d;
+      --accent: #8b7cf6;
+      --accent-soft: rgba(139, 124, 246, 0.16);
+      --mint: #5eead4;
+      --peach: #fda4af;
+      --text: #f3f1ff;
+      --muted: #a5a0c4;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    body {
+      background: #0b0a10;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .privacy-shield {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 11, 22, 0.97);
+      backdrop-filter: blur(18px);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+    .privacy-shield.active { display: flex; }
+
+    header {
+      padding: 16px 20px 12px;
+      background: rgba(19, 17, 28, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .user-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--mint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      padding: 16px 16px 96px;
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h2 { font-size: 19px; margin-bottom: 6px; }
+    h3 { font-size: 16px; margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .onboarding {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+    .onboarding-box {
+      width: 100%;
+      max-width: 410px;
+      margin: auto;
+    }
+    .emoji-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .emoji-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 20px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .msg.peer {
+      background: var(--surface-2);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.me {
+      background: var(--accent);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-bottom: 3px;
+    }
+    .sticker-msg {
+      font-size: 34px;
+      background: transparent !important;
+      padding: 2px 4px;
+    }
+    .sticker-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .sticker-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 18px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .awkward-item {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .awkward-title {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .awkward-body {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .awkward-item.open .awkward-body { display: block; }
+
+    .battery-bar {
+      height: 18px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .battery-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--peach), var(--mint));
+      transition: width 0.3s ease;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--mint);
+      margin: 8px 0 12px;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(24, 21, 36, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+    .nav-btn.active {
+      color: var(--mint);
+      font-weight: 600;
+    }
+    .nav-icon { font-size: 20px; }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--mint);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="privacy-shield" id="privacyShield">
+    <div style="font-size: 46px; margin-bottom: 12px;">🛡️</div>
+    <h2 style="margin-bottom: 8px;">Экран скрыт для безопасности</h2>
+    <p class="sub" style="max-width: 300px;">
+      В ТихоМесте запрещены скриншоты и сохранение чужих сообщений, чтобы никто не переживал из-за утечки переписки.
+    </p>
+    <button class="btn" style="max-width: 240px;" onclick="hideShield()">Вернуться в приложение</button>
+  </div>
+
+  <div class="onboarding" id="onboarding">
+    <div class="onboarding-box">
+      <div class="card">
+        <span class="badge">Без фото • Без звонков • В своём темпе</span>
+        <h2>Добро пожаловать в ТихоМесто</h2>
+        <p class="sub">
+          Здесь не нужно загружать своё фото, указывать имя или сразу созваниваться. Придумай любой уникальный юзернейм — можно даже просто смайлик или набор символов.
+        </p>
+
+        <label style="font-size: 13px; color: var(--muted); display:block; margin-bottom:6px;">
+          Выбери смайлик или впиши свой уникальный ник:
+        </label>
+        <div class="emoji-picker">
+          <button class="emoji-btn" onclick="addEmoji('🦊')">🦊</button>
+          <button class="emoji-btn" onclick="addEmoji('🌙')">🌙</button>
+          <button class="emoji-btn" onclick="addEmoji('🍵')">🍵</button>
+          <button class="emoji-btn" onclick="addEmoji('🪐')">🪐</button>
+          <button class="emoji-btn" onclick="addEmoji('🐸')">🐸</button>
+          <button class="emoji-btn" onclick="addEmoji('🎧')">🎧</button>
+        </div>
+
+        <input type="text" id="usernameInput" placeholder="Например: 🦊 или тихий_чай_42" maxlength="20" />
+        <p id="userError" style="color: var(--peach); font-size: 12.5px; margin-bottom: 10px; display: none;"></p>
+
+        <button class="btn" onclick="registerUser()">Войти анонимно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">🌿 ТихоМесто</div>
+      <div class="user-pill" id="userBadge" title="Твой уникальный юзернейм">
+        <span id="displayUser">@гость</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-rooms">
+        <div class="card">
+          <span class="badge">Знакомство через дело, а не болтовню</span>
+          <h2>Тихие комнаты и игры</h2>
+          <p class="sub">
+            Выбери занятие по интересам. Можно просто играть или сидеть в тихой комнате — здесь не требуют постоянно поддерживать разговор. Фото запрещены, доступны только текст, стикеры и гиф-реакции.
+          </p>
+
+          <div class="chips" id="interestChips">
+            <div class="chip active" onclick="selectInterest(this, '🎨 Совместное рисование')">🎨 Рисование</div>
+            <div class="chip" onclick="selectInterest(this, '🎲 Настольные игры')">🎲 Настолки</div>
+            <div class="chip" onclick="selectInterest(this, '📚 Тихое чтение')">📚 Чтение книг</div>
+            <div class="chip" onclick="selectInterest(this, '🚶 Прогулка без слов')">🚶 Прогулки</div>
+            <div class="chip" onclick="selectInterest(this, '🧶 Творчество')">🧶 Творчество</div>
+          </div>
+
+          <div style="background: var(--surface-2); padding: 12px; border-radius: 14px; margin-bottom: 12px;">
+            <div style="font-size: 12px; color: var(--mint); margin-bottom: 4px;" id="roomTitle">
+              Комната: 🎨 Совместное рисование • 3 участника
+            </div>
+            <div style="font-size: 13.5px;" id="gamePrompt">
+              🎲 Мини-игра «Ассоциация без давления»: напиши любое слово или отправь стикер, который описывает твой вечер.
+            </div>
+          </div>
+
+          <div class="chat-box" id="chatBox">
+            <div class="msg peer">
+              <div class="msg-meta">🌙 #8412 • в комнате</div>
+              Привет! Я просто рисую под музыку, можно не отвечать сразу, если нет сил ✨
+            </div>
+          </div>
+
+          <div class="sticker-bar">
+            <button class="sticker-item" onclick="sendSticker('🍵')">🍵 Чай</button>
+            <button class="sticker-item" onclick="sendSticker('🫂')">🫂 Поддержка</button>
+            <button class="sticker-item" onclick="sendSticker('🐱‍💻')">🐱‍💻 В деле</button>
+            <button class="sticker-item" onclick="sendSticker('🌿')">🌿 Спокойно</button>
+            <button class="sticker-item" onclick="sendSticker('✨ Гиф: киваю с улыбкой')">🎞️ Гиф: кивок</button>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="chatInput" placeholder="Напиши пару слов (без фото)..." style="margin-bottom:0;" onkeypress="if(event.key==='Enter') sendMessage()" />
+            <button class="btn btn-small" onclick="sendMessage()">➤</button>
+          </div>
+          <div style="display:flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--muted);">
+            <span>🛡️ Защита от скринов активна</span>
+            <span style="color: var(--peach); cursor: pointer;" onclick="alert('Пользователь заблокирован, чат очищен. Модератор получил сигнал.')">🚫 Заблокировать / Жалоба</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-awkward">
+        <div class="card">
+          <span class="badge">Справочник спокойствия</span>
+          <h2>Неловко? Это нормально</h2>
+          <p class="sub">
+            Нажми на ситуацию, которая случилась. Спойлер: через 5 минут о ней помнишь только ты.
+          </p>
+
+          <div class="awkward-item" onclick="this.classList.toggle('open')">
+            <div class="awkward-title">
+              <span>👋 Случайно поздоровался дважды</span>
+              <span>▾</span>
+            </div>
+            <div class="awkward-body">
+              <b>Что происходит на самом деле:</b> мозг собеседника воспринимает это как «о, какой дружелюбный/задумчивый человек» и забывает через 10 секунд.<br><br>
+              <b>Что можно сделать:</b> просто улыбнуться и сказать: «Я сегодня на автопилоте» или вообще ничего не объяснять и пойти дальше.
+            </div>
+          </div>
+
+          <div class="awkward-item" onclick="this.classList.toggle('open')">
+            <div class="awkward-title">
+              <span>😶‍🌫️ Забыл имя человека</span>
+              <span>▾</span>
+            </div>
+            <div class="awkward-body">
+              <b>Факт:</b> имена забывают 90% людей в первые 30 секунд знакомства, потому что волнуются о том, как выглядят сами.<br><br>
+              <b>Спасательная фраза:</b> «Прости, у меня сегодня память совсем вылетела, напомни, пожалуйста, как тебя зовут?» — это звучит искренне, а не грубо.
+            </div>
+          </div>
+
+          <div class="awkward-item" onclick="this.classList.toggle('open')">
+            <div class="awkward-title">
+              <span>⏳ Повисла неловкая пауза</span>
+              <span>▾</span>
+            </div>
+            <div class="awkward-body">
+              <b>Правда:</b> тишина в разговоре принадлежит двоим, а не только тебе. Ты не обязан работать радиоведущим.<br><br>
+              <b>Что сделать:</b> спокойно глотнуть воды, посмотреть по сторонам или честно сказать: «Что-то я задумался». Пауза — это передышка, а не провал.
+            </div>
+          </div>
+
+          <div class="awkward-item" onclick="this.classList.toggle('open')">
+            <div class="awkward-title">
+              <span>💬 Сказал что-то не совсем так, как хотел</span>
+              <span>▾</span>
+            </div>
+            <div class="awkward-body">
+              <b>Помни:</b> люди слышат общий смысл, а не разбирают твои предложения под микроскопом.<br><br>
+              <b>Если хочется поправить:</b> «Ой, криво сформулировал, я имел в виду...» — и всё, тема закрыта.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-energy">
+        <div class="card">
+          <span class="badge">Дневник социальной энергии</span>
+          <h2>Твоя батарейка: <span id="energyPercent" style="color: var(--mint);">65%</span></h2>
+          <div class="battery-bar">
+            <div class="battery-fill" id="batteryFill" style="width: 65%;"></div>
+          </div>
+          <input type="range" min="0" max="100" value="65" oninput="updateEnergy(this.value)" />
+          <p class="sub" id="energyAdvice">
+            Средний заряд: хватит на тихую переписку или настолку, но шумные компании лучше отложить.
+          </p>
+
+          <h3>Что забрало или дало силы сегодня?</h3>
+          <select id="energyType">
+            <option value="drain">🔋➖ Забрало энергию (устал от общения)</option>
+            <option value="charge">⚡➕ Зарядило (тихий отдых / хобби)</option>
+          </select>
+          <input type="text" id="energyNote" placeholder="Например: 20 минут в компании или рисование в тишине" />
+          <button class="btn btn-secondary" onclick="addEnergyLog()">Сохранить в дневник</button>
+
+          <div id="energyHistory" style="margin-top: 12px; font-size: 13px; color: var(--muted);"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-bot">
+        <div class="card">
+          <span class="badge">Помощник после общения</span>
+          <h2>Бот «Анти-накрутка»</h2>
+          <p class="sub">
+            Если ты прокручиваешь разговор в голове или кажется, что о тебе плохо подумали — давай разберём это по фактам за 4 шага и отпустим.
+          </p>
+
+          <div class="chat-box" id="botChat" style="height: 250px;">
+            <div class="msg peer">
+              <div class="msg-meta">🤖 Тихий помощник</div>
+              Привет! Расскажи, из-за какой ситуации или мысли ты сейчас переживаешь? Или нажми «Начать разбор после общения».
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <input type="text" id="botInput" placeholder="Напиши мысль или ответ..." style="margin-bottom:0;" onkeypress="if(event.key==='Enter') sendBotMessage()" />
+            <button class="btn btn-small" onclick="sendBotMessage()">➤</button>
+          </div>
+          <button class="btn btn-secondary btn-small" style="width:100%;" onclick="resetBot()">🔄 Начать разбор заново</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('rooms', this)">
+        <span class="nav-icon">🎲</span>
+        <span>Комнаты</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('awkward', this)">
+        <span class="nav-icon">🫧</span>
+        <span>Неловко</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('energy', this)">
+        <span class="nav-icon">🔋</span>
+        <span>Ресурс</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('bot', this)">
+        <span class="nav-icon">🧠</span>
+        <span>Бот</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const takenNames = ['админ', 'модератор', 'настя', 'тест'];
+    let currentUser = '';
+
+    function addEmoji(emoji) {
+      const inp = document.getElementById('usernameInput');
+      inp.value += emoji;
+      inp.focus();
+    }
+
+    function registerUser() {
+      const raw = document.getElementById('usernameInput').value.trim();
+      const err = document.getElementById('userError');
+      if (!raw) {
+  
