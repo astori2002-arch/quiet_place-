@@ -128,6 +128,7 @@
     }
 
     h2 { font-size: 19px; margin-bottom: 6px; }
+    h3 { font-size: 16px; margin-bottom: 8px; }
     p.sub { color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; }
 
     .btn {
@@ -166,29 +167,6 @@
       margin-bottom: 10px;
     }
     input:focus { border-color: var(--accent); }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .chip {
-      flex: 1;
-      text-align: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text);
-      font-weight: 600;
-    }
 
     .onboarding {
       position: fixed;
@@ -299,56 +277,13 @@
 
     canvas.paper {
       width: 100%;
-      height: 300px;
+      height: 320px;
       background: #f8f7fc;
       border-radius: 16px;
       border: 1px solid var(--border);
       touch-action: none;
       display: block;
     }
-
-    /* Games room (Checkers & Chess only) */
-    .game-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .game-tab {
-      flex: 1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 9px 6px;
-      font-size: 13.5px;
-      cursor: pointer;
-      text-align: center;
-    }
-    .game-tab.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .board-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(16px, 4.5vw, 24px);
-      cursor: pointer;
-    }
-    .cell.light { background: #342f4d; }
-    .cell.dark { background: #1c182b; }
-    .cell.selected { outline: 2px solid var(--mint); outline-offset: -2px; }
 
     .awkward-item {
       background: var(--surface-2);
@@ -446,7 +381,7 @@
     <p class="sub" style="max-width: 300px;">
       Screenshots and saving chats are protected in QuietPlace so you can relax without pressure.
     </p>
-    <button class="btn" id="btnHideShield" style="max-width: 240px;">Back to app</button>
+    <button type="button" class="btn" id="btnHideShield" style="max-width: 240px;">Back to app</button>
   </div>
 
   <div class="onboarding" id="onboarding">
@@ -489,18 +424,12 @@
     <main>
       <section class="screen active" id="screen-rooms">
         <div class="card">
-          <span class="badge">Two quiet spaces</span>
-          <h2>Quiet Rooms</h2>
+          <span class="badge">Quiet drawing sheet</span>
+          <h2>Drawing Room</h2>
           <p class="sub">
-            Paint with mixed colors on a blank sheet or play a calm board game.
+            Just a blank sheet — pick colors, mix your own shade, and draw with no pressure.
           </p>
 
-          <div class="chips">
-            <div class="chip active" id="tab-draw">🎨 Drawing</div>
-            <div class="chip" id="tab-games">🎲 Games</div>
-          </div>
-
-          <!-- Room 1: Drawing & Color Mixer -->
           <div id="room-draw">
             <div class="palette-grid" id="paletteGrid"></div>
 
@@ -526,24 +455,8 @@
 
             <canvas class="paper" id="drawCanvas"></canvas>
             <p class="sub" style="margin-top:8px; margin-bottom:0;">
-              Tap any two colors to load them into the mixer, press Mix, and paint with your custom shade.
+              Tap two colors to load them into the mixer, press Mix colors, and paint with your custom shade.
             </p>
-          </div>
-
-          <!-- Room 2: Games (Checkers & Chess only) -->
-          <div id="room-games" style="display:none;">
-            <div class="game-tabs">
-              <button type="button" class="game-tab active" id="g-checkers">Checkers</button>
-              <button type="button" class="game-tab" id="g-chess">Chess</button>
-            </div>
-
-            <div id="boardContainer">
-              <div class="board-grid" id="boardGrid"></div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span id="gameHint" style="font-size:12.5px; color:var(--muted);">Tap a piece, then tap a square to move.</span>
-                <button type="button" class="btn btn-secondary btn-small" id="btnResetBoard">Reset</button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -587,7 +500,7 @@
           </div>
           <input type="range" id="energySlider" min="0" max="100" value="65" />
           <p class="sub" id="energyAdvice">
-            Medium charge: good for a quiet game or drawing without pressure.
+            Medium charge: good for quiet drawing without pressure.
           </p>
 
           <select id="energyType">
@@ -619,8 +532,8 @@
 
     <nav class="bottom-nav">
       <button type="button" class="nav-btn active" data-tab="rooms">
-        <span class="nav-icon">🎲</span>
-        <span>Rooms</span>
+        <span class="nav-icon">🎨</span>
+        <span>Drawing</span>
       </button>
       <button type="button" class="nav-btn" data-tab="awkward">
         <span class="nav-icon">🫧</span>
@@ -683,17 +596,6 @@
       });
     });
 
-    function switchRoom(room) {
-      document.getElementById('tab-draw').classList.toggle('active', room === 'draw');
-      document.getElementById('tab-games').classList.toggle('active', room === 'games');
-      document.getElementById('room-draw').style.display = room === 'draw' ? 'block' : 'none';
-      document.getElementById('room-games').style.display = room === 'games' ? 'block' : 'none';
-      if (room === 'draw') setTimeout(initCanvas, 50);
-    }
-
-    document.getElementById('tab-draw').addEventListener('click', () => switchRoom('draw'));
-    document.getElementById('tab-games').addEventListener('click', () => switchRoom('games'));
-
     /* Palette & Color Mixer */
     const baseColors = [
       '#13111c', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e', '#14b8a6',
@@ -745,7 +647,7 @@
       dot.style.background = color;
       dot.addEventListener('click', () => {
         penColor = color;
-        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
         slotResult.classList.remove('selected-slot');
         dot.classList.add('active');
 
@@ -834,79 +736,6 @@
     });
     window.addEventListener('pointerup', () => { drawing = false; });
 
-    /* Games room: Checkers & Chess only */
-    let currentGame = 'checkers';
-    let board = [];
-    let selectedIdx = null;
-
-    function selectGame(game) {
-      currentGame = game;
-      document.getElementById('g-checkers').classList.toggle('active', game === 'checkers');
-      document.getElementById('g-chess').classList.toggle('active', game === 'chess');
-      resetBoardGame();
-    }
-
-    document.getElementById('g-checkers').addEventListener('click', () => selectGame('checkers'));
-    document.getElementById('g-chess').addEventListener('click', () => selectGame('chess'));
-    document.getElementById('btnResetBoard').addEventListener('click', resetBoardGame);
-
-    function resetBoardGame() {
-      selectedIdx = null;
-      board = Array(64).fill('');
-      if (currentGame === 'checkers') {
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            if ((r + c) % 2 === 1) {
-              if (r < 3) board[r * 8 + c] = '⚫';
-              if (r > 4) board[r * 8 + c] = '⚪';
-            }
-          }
-        }
-        document.getElementById('gameHint').textContent = 'Checkers: tap a piece, then tap any square.';
-      } else {
-        const backRank = ['♜','♞','♝','♛','♚','♝','♞','♜'];
-        const whiteBack = ['♖','♘','♗','♕','♔','♗','♘','♖'];
-        for (let c = 0; c < 8; c++) {
-          board[c] = backRank[c];
-          board[8 + c] = '♟';
-          board[48 + c] = '♙';
-          board[56 + c] = whiteBack[c];
-        }
-        document.getElementById('gameHint').textContent = 'Chess: tap any piece, then tap a target square.';
-      }
-      renderBoard();
-    }
-
-    function renderBoard() {
-      const grid = document.getElementById('boardGrid');
-      grid.innerHTML = '';
-      for (let i = 0; i < 64; i++) {
-        const r = Math.floor(i / 8);
-        const c = i % 8;
-        const cell = document.createElement('div');
-        cell.className = `cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}` + (selectedIdx === i ? ' selected' : '');
-        cell.textContent = board[i];
-        cell.addEventListener('click', () => onCellClick(i));
-        grid.appendChild(cell);
-      }
-    }
-
-    function onCellClick(idx) {
-      if (selectedIdx === null) {
-        if (board[idx]) {
-          selectedIdx = idx;
-          renderBoard();
-        }
-      } else {
-        if (selectedIdx !== idx) {
-          board[idx] = board[selectedIdx];
-          board[selectedIdx] = '';
-        }
-        selectedIdx = null;
-        renderBoard();
-      }
-    }
-
     /* Awkward accordion */
     document.querySelectorAll('.awkward-item').forEach(item => {
       item.addEventListener('click', () => item.classList.toggle('open'));
@@ -919,8 +748,8 @@
       document.getElementById('batteryFill').style.width = val + '%';
       const advice = document.getElementById('energyAdvice');
       if (val < 30) advice.textContent = 'Low battery: rest quietly without guilt.';
-      else if (val < 70) advice.textContent = 'Medium charge: good for a quiet game or drawing.';
-      else advice.textContent = 'High battery: plenty of room for play or calm focus.';
+      else if (val < 70) advice.textContent = 'Medium charge: good for quiet drawing without pressure.';
+      else advice.textContent = 'High battery: plenty of room for calm focus.';
     });
 
     document.getElementById('btnAddEnergy').addEventListener('click', () => {
@@ -957,7 +786,6 @@
     });
 
     updateMixerUI();
-    resetBoardGame();
   </script>
 </body>
 </html>
