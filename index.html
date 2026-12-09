@@ -608,8 +608,7 @@
       </button>
     </nav>
   </div>
-
-  <script>
+<script>
     const takenNames = ['admin', 'moderator', 'test'];
     let currentUser = '';
 
@@ -638,15 +637,16 @@
       currentUser = `${raw} #${tag}`;
       document.getElementById('displayUser').textContent = currentUser;
       document.getElementById('onboarding').style.display = 'none';
-      initCanvas();
+      setTimeout(initCanvas, 50);
     }
 
     function switchTab(tabName, btn) {
-      document.querySelectorAll('.screen').forEach(s.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('screen-' + tabName).classList.add('active');
-      btn.classList.add('active');
-      if (tabName === 'rooms') initCanvas();
+      const target = document.getElementById('screen-' + tabName);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabName === 'rooms') setTimeout(initCanvas, 50);
     }
 
     function switchRoom(room) {
@@ -654,53 +654,49 @@
       document.getElementById('tab-games').classList.toggle('active', room === 'games');
       document.getElementById('room-draw').style.display = room === 'draw' ? 'block' : 'none';
       document.getElementById('room-games').style.display = room === 'games' ? 'block' : 'none';
-      if (room === 'draw') initCanvas();
+      if (room === 'draw') setTimeout(initCanvas, 50);
     }
 
-    /* Drawing canvas */
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
     let drawing = false;
     let penColor = '#13111c';
-    let canvasReady = false;
+    let canvasInitialized = false;
 
     function initCanvas() {
+      if (canvasInitialized) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const prev = canvasReady ? canvas.toDataURL() : null;
       canvas.width = rect.width;
       canvas.height = rect.height;
       ctx.fillStyle = '#f8f7fc';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (prev) {
-        const img = new Image();
-        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        img.src = prev;
-      }
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.lineWidth = 3.5;
-      canvasReady = true;
+      canvasInitialized = true;
     }
 
     function setPenColor(color, el) {
       penColor = color;
       document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
     }
 
     function clearPaper() {
+      initCanvas();
       ctx.fillStyle = '#f8f7fc';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
-      const pt = e.touches ? e.touches[0] : e;
+      const pt = e.touches && e.touches[0] ? e.touches[0] : e;
       return { x: pt.clientX - r.left, y: pt.clientY - r.top };
     }
 
     canvas.addEventListener('pointerdown', e => {
+      initCanvas();
       drawing = true;
       const p = getPos(e);
       ctx.beginPath();
@@ -715,7 +711,6 @@
     });
     window.addEventListener('pointerup', () => { drawing = false; });
 
-    /* Games room: Checkers, Chess, Cards */
     let currentGame = 'checkers';
     let board = [];
     let selectedIdx = null;
@@ -800,6 +795,7 @@
       }
       deck.sort(() => Math.random() - 0.5);
       document.getElementById('drawnCard').textContent = '🂠';
+      document.getElementById('drawnCard').style.color = '#13111c';
     }
 
     function drawCard() {
@@ -810,7 +806,6 @@
       el.style.color = (card.includes('♥') || card.includes('♦')) ? '#e11d48' : '#13111c';
     }
 
-    /* Battery & bot */
     function updateEnergy(val) {
       document.getElementById('energyPercent').textContent = val + '%';
       document.getElementById('batteryFill').style.width = val + '%';
