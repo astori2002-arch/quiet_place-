@@ -104,7 +104,6 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      cursor: pointer;
     }
 
     main {
@@ -129,7 +128,6 @@
     }
 
     h2 { font-size: 19px; margin-bottom: 6px; }
-    h3 { font-size: 16px; margin-bottom: 8px; }
     p.sub { color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; }
 
     .btn {
@@ -156,7 +154,7 @@
       width: auto;
     }
 
-    input[type="text"], textarea, select {
+    input[type="text"], select {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -167,7 +165,7 @@
       outline: none;
       margin-bottom: 10px;
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
+    input:focus { border-color: var(--accent); }
 
     .chips {
       display: flex;
@@ -222,34 +220,86 @@
       cursor: pointer;
     }
 
-    /* Drawing paper */
-    .paper-toolbar {
+    /* Drawing & Color Mixer */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .color-dot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .color-dot.active {
+      border-color: #fff;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .mixer-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mix-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mix-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+    }
+    .mix-swatch.selected-slot {
+      outline: 2px solid var(--mint);
+    }
+
+    .brush-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
     }
-    .color-dots {
+    .size-btns {
       display: flex;
-      gap: 8px;
-      align-items: center;
+      gap: 6px;
     }
-    .color-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid transparent;
+    .size-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
       cursor: pointer;
     }
-    .color-dot.active {
-      border-color: var(--text);
-      transform: scale(1.12);
+    .size-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
     }
+
     canvas.paper {
       width: 100%;
-      height: 280px;
+      height: 300px;
       background: #f8f7fc;
       border-radius: 16px;
       border: 1px solid var(--border);
@@ -257,7 +307,7 @@
       display: block;
     }
 
-    /* Games room */
+    /* Games room (Checkers & Chess only) */
     .game-tabs {
       display: flex;
       gap: 8px;
@@ -269,8 +319,8 @@
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 12px;
-      padding: 8px 6px;
-      font-size: 13px;
+      padding: 9px 6px;
+      font-size: 13.5px;
       cursor: pointer;
       text-align: center;
     }
@@ -299,29 +349,6 @@
     .cell.light { background: #342f4d; }
     .cell.dark { background: #1c182b; }
     .cell.selected { outline: 2px solid var(--mint); outline-offset: -2px; }
-
-    .cards-table {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-    .card-drawn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 84px;
-      height: 118px;
-      background: #f8f7fc;
-      color: #13111c;
-      border-radius: 12px;
-      font-size: 26px;
-      font-weight: 700;
-      margin: 10px auto 12px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-    }
 
     .awkward-item {
       background: var(--surface-2);
@@ -419,7 +446,7 @@
     <p class="sub" style="max-width: 300px;">
       Screenshots and saving chats are protected in QuietPlace so you can relax without pressure.
     </p>
-    <button class="btn" style="max-width: 240px;" onclick="hideShield()">Back to app</button>
+    <button class="btn" id="btnHideShield" style="max-width: 240px;">Back to app</button>
   </div>
 
   <div class="onboarding" id="onboarding">
@@ -434,19 +461,19 @@
         <label style="font-size: 13px; color: var(--muted); display:block; margin-bottom:6px;">
           Pick an emoji or type your handle:
         </label>
-        <div class="emoji-picker">
-          <button class="emoji-btn" onclick="addEmoji('🦊')">🦊</button>
-          <button class="emoji-btn" onclick="addEmoji('🌙')">🌙</button>
-          <button class="emoji-btn" onclick="addEmoji('🍵')">🍵</button>
-          <button class="emoji-btn" onclick="addEmoji('🪐')">🪐</button>
-          <button class="emoji-btn" onclick="addEmoji('🐸')">🐸</button>
-          <button class="emoji-btn" onclick="addEmoji('🎧')">🎧</button>
+        <div class="emoji-picker" id="emojiPicker">
+          <button type="button" class="emoji-btn" data-emoji="🦊">🦊</button>
+          <button type="button" class="emoji-btn" data-emoji="🌙">🌙</button>
+          <button type="button" class="emoji-btn" data-emoji="🍵">🍵</button>
+          <button type="button" class="emoji-btn" data-emoji="🪐">🪐</button>
+          <button type="button" class="emoji-btn" data-emoji="🐸">🐸</button>
+          <button type="button" class="emoji-btn" data-emoji="🎧">🎧</button>
         </div>
 
         <input type="text" id="usernameInput" placeholder="For example: 🦊 or quiet_tea_42" maxlength="20" />
         <p id="userError" style="color: var(--peach); font-size: 12.5px; margin-bottom: 10px; display: none;"></p>
 
-        <button class="btn" onclick="registerUser()">Enter Anonymously</button>
+        <button type="button" class="btn" id="btnRegister">Enter Anonymously</button>
       </div>
     </div>
   </div>
@@ -454,7 +481,7 @@
   <div class="app-shell">
     <header>
       <div class="brand">🌿 QuietPlace</div>
-      <div class="user-pill" id="userBadge" title="Your unique handle">
+      <div class="user-pill" title="Your unique handle">
         <span id="displayUser">@guest</span>
       </div>
     </header>
@@ -465,55 +492,56 @@
           <span class="badge">Two quiet spaces</span>
           <h2>Quiet Rooms</h2>
           <p class="sub">
-            Switch between a blank drawing sheet and a calm game table. No small talk required.
+            Paint with mixed colors on a blank sheet or play a calm board game.
           </p>
 
           <div class="chips">
-            <div class="chip active" id="tab-draw" onclick="switchRoom('draw')">🎨 Drawing</div>
-            <div class="chip" id="tab-games" onclick="switchRoom('games')">🎲 Games</div>
+            <div class="chip active" id="tab-draw">🎨 Drawing</div>
+            <div class="chip" id="tab-games">🎲 Games</div>
           </div>
 
-          <!-- Room 1: Drawing sheet -->
+          <!-- Room 1: Drawing & Color Mixer -->
           <div id="room-draw">
-            <div class="paper-toolbar">
-              <div class="color-dots">
-                <button class="color-dot active" style="background:#13111c;" onclick="setPenColor('#13111c', this)"></button>
-                <button class="color-dot" style="background:#7c6cf0;" onclick="setPenColor('#7c6cf0', this)"></button>
-                <button class="color-dot" style="background:#14b8a6;" onclick="setPenColor('#14b8a6', this)"></button>
-                <button class="color-dot" style="background:#f43f5e;" onclick="setPenColor('#f43f5e', this)"></button>
+            <div class="palette-grid" id="paletteGrid"></div>
+
+            <div class="mixer-bar">
+              <div class="mix-slots">
+                <div class="mix-swatch selected-slot" id="slotA" style="background:#ef4444;" title="Color 1"></div>
+                <span>+</span>
+                <div class="mix-swatch" id="slotB" style="background:#3b82f6;" title="Color 2"></div>
+                <span>=</span>
+                <div class="mix-swatch" id="slotResult" style="background:#95639b;" title="Mixed color"></div>
               </div>
-              <button class="btn btn-secondary btn-small" onclick="clearPaper()">Clear sheet</button>
+              <button type="button" class="btn btn-small" id="btnMix">Mix colors</button>
             </div>
+
+            <div class="brush-bar">
+              <div class="size-btns" id="sizeBtns">
+                <button type="button" class="size-btn" data-size="2">Thin</button>
+                <button type="button" class="size-btn active" data-size="5">Medium</button>
+                <button type="button" class="size-btn" data-size="12">Thick</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-small" id="btnClearPaper">Clear sheet</button>
+            </div>
+
             <canvas class="paper" id="drawCanvas"></canvas>
             <p class="sub" style="margin-top:8px; margin-bottom:0;">
-              Just a blank sheet — doodle, shade, or draw whatever comes to mind.
+              Tap any two colors to load them into the mixer, press Mix, and paint with your custom shade.
             </p>
           </div>
 
-          <!-- Room 2: Games (Checkers, Chess, Cards) -->
+          <!-- Room 2: Games (Checkers & Chess only) -->
           <div id="room-games" style="display:none;">
             <div class="game-tabs">
-              <button class="game-tab active" id="g-checkers" onclick="selectGame('checkers')">Checkers</button>
-              <button class="game-tab" id="g-chess" onclick="selectGame('chess')">Chess</button>
-              <button class="game-tab" id="g-cards" onclick="selectGame('cards')">Cards</button>
+              <button type="button" class="game-tab active" id="g-checkers">Checkers</button>
+              <button type="button" class="game-tab" id="g-chess">Chess</button>
             </div>
 
             <div id="boardContainer">
               <div class="board-grid" id="boardGrid"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <span id="gameHint" style="font-size:12.5px; color:var(--muted);">Tap a piece, then tap a square to move.</span>
-                <button class="btn btn-secondary btn-small" onclick="resetBoardGame()">Reset</button>
-              </div>
-            </div>
-
-            <div id="cardsContainer" style="display:none;">
-              <div class="cards-table">
-                <div style="font-size:13px; color:var(--muted);">Deck table</div>
-                <div class="card-drawn" id="drawnCard">🂠</div>
-                <div style="display:flex; gap:8px; justify-content:center;">
-                  <button class="btn btn-small" onclick="drawCard()">Draw card</button>
-                  <button class="btn btn-secondary btn-small" onclick="resetDeck()">Shuffle</button>
-                </div>
+                <button type="button" class="btn btn-secondary btn-small" id="btnResetBoard">Reset</button>
               </div>
             </div>
           </div>
@@ -528,7 +556,7 @@
             Tap a situation. Five minutes later, almost nobody remembers it except you.
           </p>
 
-          <div class="awkward-item" onclick="this.classList.toggle('open')">
+          <div class="awkward-item">
             <div class="awkward-title">
               <span>👋 Accidentally said hi twice</span>
               <span>▾</span>
@@ -538,7 +566,7 @@
             </div>
           </div>
 
-          <div class="awkward-item" onclick="this.classList.toggle('open')">
+          <div class="awkward-item">
             <div class="awkward-title">
               <span>⏳ An awkward silence</span>
               <span>▾</span>
@@ -557,7 +585,7 @@
           <div class="battery-bar">
             <div class="battery-fill" id="batteryFill" style="width: 65%;"></div>
           </div>
-          <input type="range" min="0" max="100" value="65" oninput="updateEnergy(this.value)" />
+          <input type="range" id="energySlider" min="0" max="100" value="65" />
           <p class="sub" id="energyAdvice">
             Medium charge: good for a quiet game or drawing without pressure.
           </p>
@@ -567,7 +595,7 @@
             <option value="charge">⚡➕ Recharged</option>
           </select>
           <input type="text" id="energyNote" placeholder="Short note (optional)" />
-          <button class="btn btn-secondary" onclick="addEnergyLog()">Save to log</button>
+          <button type="button" class="btn btn-secondary" id="btnAddEnergy">Save to log</button>
           <div id="energyHistory" style="margin-top: 12px; font-size: 13px; color: var(--muted);"></div>
         </div>
       </section>
@@ -583,42 +611,45 @@
             <div style="font-size:11px; color:var(--mint); margin-bottom:4px;">🤖 Quiet Helper</div>
             <span id="botPrompt">What moment or thought is looping in your head right now?</span>
           </div>
-          <input type="text" id="botInput" placeholder="Type a thought..." onkeypress="if(event.key==='Enter') stepBot()" />
-          <button class="btn btn-secondary" onclick="stepBot()">Next calm step</button>
+          <input type="text" id="botInput" placeholder="Type a thought..." />
+          <button type="button" class="btn btn-secondary" id="btnStepBot">Next calm step</button>
         </div>
       </section>
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" onclick="switchTab('rooms', this)">
+      <button type="button" class="nav-btn active" data-tab="rooms">
         <span class="nav-icon">🎲</span>
         <span>Rooms</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('awkward', this)">
+      <button type="button" class="nav-btn" data-tab="awkward">
         <span class="nav-icon">🫧</span>
         <span>Awkward</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('energy', this)">
+      <button type="button" class="nav-btn" data-tab="energy">
         <span class="nav-icon">🔋</span>
         <span>Battery</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('bot', this)">
+      <button type="button" class="nav-btn" data-tab="bot">
         <span class="nav-icon">🧠</span>
         <span>Bot</span>
       </button>
     </nav>
   </div>
-<script>
+
+  <script>
     const takenNames = ['admin', 'moderator', 'test'];
     let currentUser = '';
 
-    function addEmoji(emoji) {
-      const inp = document.getElementById('usernameInput');
-      inp.value += emoji;
-      inp.focus();
-    }
+    document.querySelectorAll('#emojiPicker .emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById('usernameInput');
+        inp.value += btn.dataset.emoji;
+        inp.focus();
+      });
+    });
 
-    function registerUser() {
+    document.getElementById('btnRegister').addEventListener('click', () => {
       const raw = document.getElementById('usernameInput').value.trim();
       const err = document.getElementById('userError');
       if (!raw) {
@@ -638,16 +669,19 @@
       document.getElementById('displayUser').textContent = currentUser;
       document.getElementById('onboarding').style.display = 'none';
       setTimeout(initCanvas, 50);
-    }
+    });
 
-    function switchTab(tabName, btn) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const target = document.getElementById('screen-' + tabName);
-      if (target) target.classList.add('active');
-      if (btn) btn.classList.add('active');
-      if (tabName === 'rooms') setTimeout(initCanvas, 50);
-    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabName = btn.dataset.tab;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        const target = document.getElementById('screen-' + tabName);
+        if (target) target.classList.add('active');
+        btn.classList.add('active');
+        if (tabName === 'rooms') setTimeout(initCanvas, 50);
+      });
+    });
 
     function switchRoom(room) {
       document.getElementById('tab-draw').classList.toggle('active', room === 'draw');
@@ -657,10 +691,105 @@
       if (room === 'draw') setTimeout(initCanvas, 50);
     }
 
+    document.getElementById('tab-draw').addEventListener('click', () => switchRoom('draw'));
+    document.getElementById('tab-games').addEventListener('click', () => switchRoom('games'));
+
+    /* Palette & Color Mixer */
+    const baseColors = [
+      '#13111c', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e', '#14b8a6',
+      '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#ec4899', '#92400e'
+    ];
+
+    let penColor = '#13111c';
+    let penSize = 5;
+    let mixA = '#ef4444';
+    let mixB = '#3b82f6';
+    let activeMixSlot = 'A';
+
+    const paletteGrid = document.getElementById('paletteGrid');
+    const slotA = document.getElementById('slotA');
+    const slotB = document.getElementById('slotB');
+    const slotResult = document.getElementById('slotResult');
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    }
+
+    function computeMix(c1, c2) {
+      const a = hexToRgb(c1);
+      const b = hexToRgb(c2);
+      return rgbToHex((a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2);
+    }
+
+    function updateMixerUI() {
+      slotA.style.background = mixA;
+      slotB.style.background = mixB;
+      slotA.classList.toggle('selected-slot', activeMixSlot === 'A');
+      slotB.classList.toggle('selected-slot', activeMixSlot === 'B');
+      slotResult.style.background = computeMix(mixA, mixB);
+    }
+
+    baseColors.forEach((color, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'color-dot' + (idx === 0 ? ' active' : '');
+      dot.style.background = color;
+      dot.addEventListener('click', () => {
+        penColor = color;
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        slotResult.classList.remove('selected-slot');
+        dot.classList.add('active');
+
+        if (activeMixSlot === 'A') {
+          mixA = color;
+          activeMixSlot = 'B';
+        } else {
+          mixB = color;
+          activeMixSlot = 'A';
+        }
+        updateMixerUI();
+      });
+      paletteGrid.appendChild(dot);
+    });
+
+    slotA.addEventListener('click', () => { activeMixSlot = 'A'; updateMixerUI(); });
+    slotB.addEventListener('click', () => { activeMixSlot = 'B'; updateMixerUI(); });
+
+    document.getElementById('btnMix').addEventListener('click', () => {
+      const mixed = computeMix(mixA, mixB);
+      penColor = mixed;
+      slotResult.style.background = mixed;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      slotResult.classList.add('selected-slot');
+    });
+
+    slotResult.addEventListener('click', () => {
+      penColor = computeMix(mixA, mixB);
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      slotResult.classList.add('selected-slot');
+    });
+
+    document.querySelectorAll('#sizeBtns .size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        penSize = Number(btn.dataset.size);
+        document.querySelectorAll('#sizeBtns .size-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    /* Drawing canvas */
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
     let drawing = false;
-    let penColor = '#13111c';
     let canvasInitialized = false;
 
     function initCanvas() {
@@ -673,21 +802,14 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 3.5;
       canvasInitialized = true;
     }
 
-    function setPenColor(color, el) {
-      penColor = color;
-      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-      if (el) el.classList.add('active');
-    }
-
-    function clearPaper() {
+    document.getElementById('btnClearPaper').addEventListener('click', () => {
       initCanvas();
       ctx.fillStyle = '#f8f7fc';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
+    });
 
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
@@ -706,26 +828,27 @@
       if (!drawing) return;
       const p = getPos(e);
       ctx.strokeStyle = penColor;
+      ctx.lineWidth = penSize;
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
     });
     window.addEventListener('pointerup', () => { drawing = false; });
 
+    /* Games room: Checkers & Chess only */
     let currentGame = 'checkers';
     let board = [];
     let selectedIdx = null;
 
     function selectGame(game) {
       currentGame = game;
-      ['checkers', 'chess', 'cards'].forEach(g => {
-        document.getElementById('g-' + g).classList.toggle('active', g === game);
-      });
-      const isCards = game === 'cards';
-      document.getElementById('boardContainer').style.display = isCards ? 'none' : 'block';
-      document.getElementById('cardsContainer').style.display = isCards ? 'block' : 'none';
-      if (!isCards) resetBoardGame();
-      else resetDeck();
+      document.getElementById('g-checkers').classList.toggle('active', game === 'checkers');
+      document.getElementById('g-chess').classList.toggle('active', game === 'chess');
+      resetBoardGame();
     }
+
+    document.getElementById('g-checkers').addEventListener('click', () => selectGame('checkers'));
+    document.getElementById('g-chess').addEventListener('click', () => selectGame('chess'));
+    document.getElementById('btnResetBoard').addEventListener('click', resetBoardGame);
 
     function resetBoardGame() {
       selectedIdx = null;
@@ -763,7 +886,7 @@
         const cell = document.createElement('div');
         cell.className = `cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}` + (selectedIdx === i ? ' selected' : '');
         cell.textContent = board[i];
-        cell.onclick = () => onCellClick(i);
+        cell.addEventListener('click', () => onCellClick(i));
         grid.appendChild(cell);
       }
     }
@@ -784,38 +907,23 @@
       }
     }
 
-    const suits = ['♠', '♥', '♦', '♣'];
-    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    let deck = [];
+    /* Awkward accordion */
+    document.querySelectorAll('.awkward-item').forEach(item => {
+      item.addEventListener('click', () => item.classList.toggle('open'));
+    });
 
-    function resetDeck() {
-      deck = [];
-      for (const s of suits) {
-        for (const r of ranks) deck.push(r + s);
-      }
-      deck.sort(() => Math.random() - 0.5);
-      document.getElementById('drawnCard').textContent = '🂠';
-      document.getElementById('drawnCard').style.color = '#13111c';
-    }
-
-    function drawCard() {
-      if (!deck.length) resetDeck();
-      const card = deck.pop();
-      const el = document.getElementById('drawnCard');
-      el.textContent = card;
-      el.style.color = (card.includes('♥') || card.includes('♦')) ? '#e11d48' : '#13111c';
-    }
-
-    function updateEnergy(val) {
+    /* Battery & bot */
+    document.getElementById('energySlider').addEventListener('input', e => {
+      const val = Number(e.target.value);
       document.getElementById('energyPercent').textContent = val + '%';
       document.getElementById('batteryFill').style.width = val + '%';
       const advice = document.getElementById('energyAdvice');
       if (val < 30) advice.textContent = 'Low battery: rest quietly without guilt.';
       else if (val < 70) advice.textContent = 'Medium charge: good for a quiet game or drawing.';
       else advice.textContent = 'High battery: plenty of room for play or calm focus.';
-    }
+    });
 
-    function addEnergyLog() {
+    document.getElementById('btnAddEnergy').addEventListener('click', () => {
       const type = document.getElementById('energyType').value;
       const note = document.getElementById('energyNote').value.trim() || (type === 'drain' ? 'Social fatigue' : 'Quiet rest');
       const item = document.createElement('div');
@@ -823,7 +931,7 @@
       item.textContent = `${type === 'drain' ? '🔋➖' : '⚡➕'} ${note}`;
       document.getElementById('energyHistory').prepend(item);
       document.getElementById('energyNote').value = '';
-    }
+    });
 
     const calmSteps = [
       'What actual facts do you have — not guesses?',
@@ -839,12 +947,17 @@
       calmIdx++;
     }
 
-    function hideShield() {
-      document.getElementById('privacyShield').classList.remove('active');
-    }
+    document.getElementById('btnStepBot').addEventListener('click', stepBot);
+    document.getElementById('botInput').addEventListener('keypress', e => {
+      if (e.key === 'Enter') stepBot();
+    });
 
+    document.getElementById('btnHideShield').addEventListener('click', () => {
+      document.getElementById('privacyShield').classList.remove('active');
+    });
+
+    updateMixerUI();
     resetBoardGame();
-    resetDeck();
   </script>
 </body>
 </html>
