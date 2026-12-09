@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e1b2e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ТихоМесто — пространство без давления</title>
+  <title>QuietPlace — a space without pressure</title>
   <style>
     :root {
       --bg: #13111c;
@@ -32,7 +32,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    input, textarea {
+    input, textarea, select {
       -webkit-user-select: text;
       user-select: text;
     }
@@ -171,17 +171,18 @@
 
     .chips {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 14px;
     }
     .chip {
+      flex: 1;
+      text-align: center;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
       cursor: pointer;
     }
     .chip.active {
@@ -221,59 +222,105 @@
       cursor: pointer;
     }
 
-    .chat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      height: 220px;
-      overflow-y: auto;
+    /* Drawing paper */
+    .paper-toolbar {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
-    .msg {
-      max-width: 82%;
-      padding: 9px 13px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-    .msg.peer {
-      background: var(--surface-2);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-    .msg.me {
-      background: var(--accent);
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-meta {
-      font-size: 11px;
-      opacity: 0.7;
-      margin-bottom: 3px;
-    }
-    .sticker-msg {
-      font-size: 34px;
-      background: transparent !important;
-      padding: 2px 4px;
-    }
-    .sticker-bar {
+    .color-dots {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
+      gap: 8px;
+      align-items: center;
     }
-    .sticker-item {
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-dot.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+    canvas.paper {
+      width: 100%;
+      height: 280px;
+      background: #f8f7fc;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      touch-action: none;
+      display: block;
+    }
+
+    /* Games room */
+    .game-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .game-tab {
+      flex: 1;
       background: var(--surface-2);
       border: 1px solid var(--border);
+      color: var(--muted);
       border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 18px;
+      padding: 8px 6px;
+      font-size: 13px;
       cursor: pointer;
-      white-space: nowrap;
+      text-align: center;
+    }
+    .game-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(16px, 4.5vw, 24px);
+      cursor: pointer;
+    }
+    .cell.light { background: #342f4d; }
+    .cell.dark { background: #1c182b; }
+    .cell.selected { outline: 2px solid var(--mint); outline-offset: -2px; }
+
+    .cards-table {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .card-drawn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 84px;
+      height: 118px;
+      background: #f8f7fc;
+      color: #13111c;
+      border-radius: 12px;
+      font-size: 26px;
+      font-weight: 700;
+      margin: 10px auto 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     }
 
     .awkward-item {
@@ -368,24 +415,24 @@
 
   <div class="privacy-shield" id="privacyShield">
     <div style="font-size: 46px; margin-bottom: 12px;">🛡️</div>
-    <h2 style="margin-bottom: 8px;">Экран скрыт для безопасности</h2>
+    <h2 style="margin-bottom: 8px;">Screen hidden for safety</h2>
     <p class="sub" style="max-width: 300px;">
-      В ТихоМесте запрещены скриншоты и сохранение чужих сообщений, чтобы никто не переживал из-за утечки переписки.
+      Screenshots and saving chats are protected in QuietPlace so you can relax without pressure.
     </p>
-    <button class="btn" style="max-width: 240px;" onclick="hideShield()">Вернуться в приложение</button>
+    <button class="btn" style="max-width: 240px;" onclick="hideShield()">Back to app</button>
   </div>
 
   <div class="onboarding" id="onboarding">
     <div class="onboarding-box">
       <div class="card">
-        <span class="badge">Без фото • Без звонков • В своём темпе</span>
-        <h2>Добро пожаловать в ТихоМесто</h2>
+        <span class="badge">No photos • No calls • At your own pace</span>
+        <h2>Welcome to QuietPlace</h2>
         <p class="sub">
-          Здесь не нужно загружать своё фото, указывать имя или сразу созваниваться. Придумай любой уникальный юзернейм — можно даже просто смайлик или набор символов.
+          No profile photo, real name, or voice calls required. Pick an emoji or type any handle to step inside.
         </p>
 
         <label style="font-size: 13px; color: var(--muted); display:block; margin-bottom:6px;">
-          Выбери смайлик или впиши свой уникальный ник:
+          Pick an emoji or type your handle:
         </label>
         <div class="emoji-picker">
           <button class="emoji-btn" onclick="addEmoji('🦊')">🦊</button>
@@ -396,123 +443,108 @@
           <button class="emoji-btn" onclick="addEmoji('🎧')">🎧</button>
         </div>
 
-        <input type="text" id="usernameInput" placeholder="Например: 🦊 или тихий_чай_42" maxlength="20" />
+        <input type="text" id="usernameInput" placeholder="For example: 🦊 or quiet_tea_42" maxlength="20" />
         <p id="userError" style="color: var(--peach); font-size: 12.5px; margin-bottom: 10px; display: none;"></p>
 
-        <button class="btn" onclick="registerUser()">Войти анонимно</button>
+        <button class="btn" onclick="registerUser()">Enter Anonymously</button>
       </div>
     </div>
   </div>
 
   <div class="app-shell">
     <header>
-      <div class="brand">🌿 ТихоМесто</div>
-      <div class="user-pill" id="userBadge" title="Твой уникальный юзернейм">
-        <span id="displayUser">@гость</span>
+      <div class="brand">🌿 QuietPlace</div>
+      <div class="user-pill" id="userBadge" title="Your unique handle">
+        <span id="displayUser">@guest</span>
       </div>
     </header>
 
     <main>
       <section class="screen active" id="screen-rooms">
         <div class="card">
-          <span class="badge">Знакомство через дело, а не болтовню</span>
-          <h2>Тихие комнаты и игры</h2>
+          <span class="badge">Two quiet spaces</span>
+          <h2>Quiet Rooms</h2>
           <p class="sub">
-            Выбери занятие по интересам. Можно просто играть или сидеть в тихой комнате — здесь не требуют постоянно поддерживать разговор. Фото запрещены, доступны только текст, стикеры и гиф-реакции.
+            Switch between a blank drawing sheet and a calm game table. No small talk required.
           </p>
 
-          <div class="chips" id="interestChips">
-            <div class="chip active" onclick="selectInterest(this, '🎨 Совместное рисование')">🎨 Рисование</div>
-            <div class="chip" onclick="selectInterest(this, '🎲 Настольные игры')">🎲 Настолки</div>
-            <div class="chip" onclick="selectInterest(this, '📚 Тихое чтение')">📚 Чтение книг</div>
-            <div class="chip" onclick="selectInterest(this, '🚶 Прогулка без слов')">🚶 Прогулки</div>
-            <div class="chip" onclick="selectInterest(this, '🧶 Творчество')">🧶 Творчество</div>
+          <div class="chips">
+            <div class="chip active" id="tab-draw" onclick="switchRoom('draw')">🎨 Drawing</div>
+            <div class="chip" id="tab-games" onclick="switchRoom('games')">🎲 Games</div>
           </div>
 
-          <div style="background: var(--surface-2); padding: 12px; border-radius: 14px; margin-bottom: 12px;">
-            <div style="font-size: 12px; color: var(--mint); margin-bottom: 4px;" id="roomTitle">
-              Комната: 🎨 Совместное рисование • 3 участника
+          <!-- Room 1: Drawing sheet -->
+          <div id="room-draw">
+            <div class="paper-toolbar">
+              <div class="color-dots">
+                <button class="color-dot active" style="background:#13111c;" onclick="setPenColor('#13111c', this)"></button>
+                <button class="color-dot" style="background:#7c6cf0;" onclick="setPenColor('#7c6cf0', this)"></button>
+                <button class="color-dot" style="background:#14b8a6;" onclick="setPenColor('#14b8a6', this)"></button>
+                <button class="color-dot" style="background:#f43f5e;" onclick="setPenColor('#f43f5e', this)"></button>
+              </div>
+              <button class="btn btn-secondary btn-small" onclick="clearPaper()">Clear sheet</button>
             </div>
-            <div style="font-size: 13.5px;" id="gamePrompt">
-              🎲 Мини-игра «Ассоциация без давления»: напиши любое слово или отправь стикер, который описывает твой вечер.
+            <canvas class="paper" id="drawCanvas"></canvas>
+            <p class="sub" style="margin-top:8px; margin-bottom:0;">
+              Just a blank sheet — doodle, shade, or draw whatever comes to mind.
+            </p>
+          </div>
+
+          <!-- Room 2: Games (Checkers, Chess, Cards) -->
+          <div id="room-games" style="display:none;">
+            <div class="game-tabs">
+              <button class="game-tab active" id="g-checkers" onclick="selectGame('checkers')">Checkers</button>
+              <button class="game-tab" id="g-chess" onclick="selectGame('chess')">Chess</button>
+              <button class="game-tab" id="g-cards" onclick="selectGame('cards')">Cards</button>
             </div>
-          </div>
 
-          <div class="chat-box" id="chatBox">
-            <div class="msg peer">
-              <div class="msg-meta">🌙 #8412 • в комнате</div>
-              Привет! Я просто рисую под музыку, можно не отвечать сразу, если нет сил ✨
+            <div id="boardContainer">
+              <div class="board-grid" id="boardGrid"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="gameHint" style="font-size:12.5px; color:var(--muted);">Tap a piece, then tap a square to move.</span>
+                <button class="btn btn-secondary btn-small" onclick="resetBoardGame()">Reset</button>
+              </div>
             </div>
-          </div>
 
-          <div class="sticker-bar">
-            <button class="sticker-item" onclick="sendSticker('🍵')">🍵 Чай</button>
-            <button class="sticker-item" onclick="sendSticker('🫂')">🫂 Поддержка</button>
-            <button class="sticker-item" onclick="sendSticker('🐱‍💻')">🐱‍💻 В деле</button>
-            <button class="sticker-item" onclick="sendSticker('🌿')">🌿 Спокойно</button>
-            <button class="sticker-item" onclick="sendSticker('✨ Гиф: киваю с улыбкой')">🎞️ Гиф: кивок</button>
-          </div>
-
-          <div style="display: flex; gap: 8px;">
-            <input type="text" id="chatInput" placeholder="Напиши пару слов (без фото)..." style="margin-bottom:0;" onkeypress="if(event.key==='Enter') sendMessage()" />
-            <button class="btn btn-small" onclick="sendMessage()">➤</button>
-          </div>
-          <div style="display:flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--muted);">
-            <span>🛡️ Защита от скринов активна</span>
-            <span style="color: var(--peach); cursor: pointer;" onclick="alert('Пользователь заблокирован, чат очищен. Модератор получил сигнал.')">🚫 Заблокировать / Жалоба</span>
+            <div id="cardsContainer" style="display:none;">
+              <div class="cards-table">
+                <div style="font-size:13px; color:var(--muted);">Deck table</div>
+                <div class="card-drawn" id="drawnCard">🂠</div>
+                <div style="display:flex; gap:8px; justify-content:center;">
+                  <button class="btn btn-small" onclick="drawCard()">Draw card</button>
+                  <button class="btn btn-secondary btn-small" onclick="resetDeck()">Shuffle</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="screen" id="screen-awkward">
         <div class="card">
-          <span class="badge">Справочник спокойствия</span>
-          <h2>Неловко? Это нормально</h2>
+          <span class="badge">Calm guide</span>
+          <h2>Awkward? That's normal</h2>
           <p class="sub">
-            Нажми на ситуацию, которая случилась. Спойлер: через 5 минут о ней помнишь только ты.
+            Tap a situation. Five minutes later, almost nobody remembers it except you.
           </p>
 
           <div class="awkward-item" onclick="this.classList.toggle('open')">
             <div class="awkward-title">
-              <span>👋 Случайно поздоровался дважды</span>
+              <span>👋 Accidentally said hi twice</span>
               <span>▾</span>
             </div>
             <div class="awkward-body">
-              <b>Что происходит на самом деле:</b> мозг собеседника воспринимает это как «о, какой дружелюбный/задумчивый человек» и забывает через 10 секунд.<br><br>
-              <b>Что можно сделать:</b> просто улыбнуться и сказать: «Я сегодня на автопилоте» или вообще ничего не объяснять и пойти дальше.
+              Most people read it as friendly or absent-minded and move on in seconds. A smile or "on autopilot today" is plenty.
             </div>
           </div>
 
           <div class="awkward-item" onclick="this.classList.toggle('open')">
             <div class="awkward-title">
-              <span>😶‍🌫️ Забыл имя человека</span>
+              <span>⏳ An awkward silence</span>
               <span>▾</span>
             </div>
             <div class="awkward-body">
-              <b>Факт:</b> имена забывают 90% людей в первые 30 секунд знакомства, потому что волнуются о том, как выглядят сами.<br><br>
-              <b>Спасательная фраза:</b> «Прости, у меня сегодня память совсем вылетела, напомни, пожалуйста, как тебя зовут?» — это звучит искренне, а не грубо.
-            </div>
-          </div>
-
-          <div class="awkward-item" onclick="this.classList.toggle('open')">
-            <div class="awkward-title">
-              <span>⏳ Повисла неловкая пауза</span>
-              <span>▾</span>
-            </div>
-            <div class="awkward-body">
-              <b>Правда:</b> тишина в разговоре принадлежит двоим, а не только тебе. Ты не обязан работать радиоведущим.<br><br>
-              <b>Что сделать:</b> спокойно глотнуть воды, посмотреть по сторонам или честно сказать: «Что-то я задумался». Пауза — это передышка, а не провал.
-            </div>
-          </div>
-
-          <div class="awkward-item" onclick="this.classList.toggle('open')">
-            <div class="awkward-title">
-              <span>💬 Сказал что-то не совсем так, как хотел</span>
-              <span>▾</span>
-            </div>
-            <div class="awkward-body">
-              <b>Помни:</b> люди слышат общий смысл, а не разбирают твои предложения под микроскопом.<br><br>
-              <b>Если хочется поправить:</b> «Ой, криво сформулировал, я имел в виду...» — и всё, тема закрыта.
+              Silence belongs to both people in a conversation. Take a sip of water or rest — a pause isn't a mistake.
             </div>
           </div>
         </div>
@@ -520,48 +552,39 @@
 
       <section class="screen" id="screen-energy">
         <div class="card">
-          <span class="badge">Дневник социальной энергии</span>
-          <h2>Твоя батарейка: <span id="energyPercent" style="color: var(--mint);">65%</span></h2>
+          <span class="badge">Social energy log</span>
+          <h2>Your battery: <span id="energyPercent" style="color: var(--mint);">65%</span></h2>
           <div class="battery-bar">
             <div class="battery-fill" id="batteryFill" style="width: 65%;"></div>
           </div>
           <input type="range" min="0" max="100" value="65" oninput="updateEnergy(this.value)" />
           <p class="sub" id="energyAdvice">
-            Средний заряд: хватит на тихую переписку или настолку, но шумные компании лучше отложить.
+            Medium charge: good for a quiet game or drawing without pressure.
           </p>
 
-          <h3>Что забрало или дало силы сегодня?</h3>
           <select id="energyType">
-            <option value="drain">🔋➖ Забрало энергию (устал от общения)</option>
-            <option value="charge">⚡➕ Зарядило (тихий отдых / хобби)</option>
+            <option value="drain">🔋➖ Drained energy</option>
+            <option value="charge">⚡➕ Recharged</option>
           </select>
-          <input type="text" id="energyNote" placeholder="Например: 20 минут в компании или рисование в тишине" />
-          <button class="btn btn-secondary" onclick="addEnergyLog()">Сохранить в дневник</button>
-
+          <input type="text" id="energyNote" placeholder="Short note (optional)" />
+          <button class="btn btn-secondary" onclick="addEnergyLog()">Save to log</button>
           <div id="energyHistory" style="margin-top: 12px; font-size: 13px; color: var(--muted);"></div>
         </div>
       </section>
 
       <section class="screen" id="screen-bot">
         <div class="card">
-          <span class="badge">Помощник после общения</span>
-          <h2>Бот «Анти-накрутка»</h2>
+          <span class="badge">Post-hangout helper</span>
+          <h2>"Un-spiral" Bot</h2>
           <p class="sub">
-            Если ты прокручиваешь разговор в голове или кажется, что о тебе плохо подумали — давай разберём это по фактам за 4 шага и отпустим.
+            Replaying a moment in your head? Let's break it down calmly and let it go.
           </p>
-
-          <div class="chat-box" id="botChat" style="height: 250px;">
-            <div class="msg peer">
-              <div class="msg-meta">🤖 Тихий помощник</div>
-              Привет! Расскажи, из-за какой ситуации или мысли ты сейчас переживаешь? Или нажми «Начать разбор после общения».
-            </div>
+          <div id="botBox" style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; min-height:150px; margin-bottom:10px; font-size:14px; line-height:1.45;">
+            <div style="font-size:11px; color:var(--mint); margin-bottom:4px;">🤖 Quiet Helper</div>
+            <span id="botPrompt">What moment or thought is looping in your head right now?</span>
           </div>
-
-          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-            <input type="text" id="botInput" placeholder="Напиши мысль или ответ..." style="margin-bottom:0;" onkeypress="if(event.key==='Enter') sendBotMessage()" />
-            <button class="btn btn-small" onclick="sendBotMessage()">➤</button>
-          </div>
-          <button class="btn btn-secondary btn-small" style="width:100%;" onclick="resetBot()">🔄 Начать разбор заново</button>
+          <input type="text" id="botInput" placeholder="Type a thought..." onkeypress="if(event.key==='Enter') stepBot()" />
+          <button class="btn btn-secondary" onclick="stepBot()">Next calm step</button>
         </div>
       </section>
     </main>
@@ -569,25 +592,25 @@
     <nav class="bottom-nav">
       <button class="nav-btn active" onclick="switchTab('rooms', this)">
         <span class="nav-icon">🎲</span>
-        <span>Комнаты</span>
+        <span>Rooms</span>
       </button>
       <button class="nav-btn" onclick="switchTab('awkward', this)">
         <span class="nav-icon">🫧</span>
-        <span>Неловко</span>
+        <span>Awkward</span>
       </button>
       <button class="nav-btn" onclick="switchTab('energy', this)">
         <span class="nav-icon">🔋</span>
-        <span>Ресурс</span>
+        <span>Battery</span>
       </button>
       <button class="nav-btn" onclick="switchTab('bot', this)">
         <span class="nav-icon">🧠</span>
-        <span>Бот</span>
+        <span>Bot</span>
       </button>
     </nav>
   </div>
 
   <script>
-    const takenNames = ['админ', 'модератор', 'настя', 'тест'];
+    const takenNames = ['admin', 'moderator', 'test'];
     let currentUser = '';
 
     function addEmoji(emoji) {
@@ -600,161 +623,233 @@
       const raw = document.getElementById('usernameInput').value.trim();
       const err = document.getElementById('userError');
       if (!raw) {
-        err.textContent = 'Введи смайлик или ник.';
+        err.textContent = 'Pick an emoji or type a handle.';
         err.style.display = 'block';
         return;
       }
       if (takenNames.includes(raw.toLowerCase())) {
-        err.textContent = 'Этот юзернейм уже занят — добавь смайлик или цифру, чтобы он стал уникальным.';
+        err.textContent = 'That handle is already taken — add an emoji or number.';
         err.style.display = 'block';
         return;
       }
+      err.style.display = 'none';
       takenNames.push(raw.toLowerCase());
-      const uniqueTag = Math.floor(100 + Math.random() * 900);
-      currentUser = `${raw} #${uniqueTag}`;
+      const tag = Math.floor(100 + Math.random() * 900);
+      currentUser = `${raw} #${tag}`;
       document.getElementById('displayUser').textContent = currentUser;
       document.getElementById('onboarding').style.display = 'none';
-        }
-      
+      initCanvas();
+    }
 
     function switchTab(tabName, btn) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('screen-' + tabName).classList.add('active');
       btn.classList.add('active');
+      if (tabName === 'rooms') initCanvas();
     }
 
-    const prompts = {
-      '🎨 Совместное рисование': '🎨 Тема без слов: нарисуй на листочке облако или чашку и напиши одним словом, какого оно цвета.',
-      '🎲 Настольные игры': '🎲 Игра «Угадай предмет»: загадай вещь в своей комнате и дай одну подсказку.',
-      '📚 Тихое чтение': '📚 Книжный уголок: напиши страницу, на которой остановился, или просто отправь стикер чая.',
-      '🚶 Прогулка без слов': '🚶 Виртуальная прогулка: какая сейчас погода за твоим окном?',
-      '🧶 Творчество': '🧶 Творческий режим: просто делись процессом стикерами, без обязательных диалогов.'
-    };
+    function switchRoom(room) {
+      document.getElementById('tab-draw').classList.toggle('active', room === 'draw');
+      document.getElementById('tab-games').classList.toggle('active', room === 'games');
+      document.getElementById('room-draw').style.display = room === 'draw' ? 'block' : 'none';
+      document.getElementById('room-games').style.display = room === 'games' ? 'block' : 'none';
+      if (room === 'draw') initCanvas();
+    }
 
-    function selectInterest(el, title) {
-      document.querySelectorAll('#interestChips .chip').forEach(c => c.classList.remove('active'));
+    /* Drawing canvas */
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let penColor = '#13111c';
+    let canvasReady = false;
+
+    function initCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const prev = canvasReady ? canvas.toDataURL() : null;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.fillStyle = '#f8f7fc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (prev) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = prev;
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3.5;
+      canvasReady = true;
+    }
+
+    function setPenColor(color, el) {
+      penColor = color;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
       el.classList.add('active');
-      document.getElementById('roomTitle').textContent = `Комната: ${title} • 3 участника`;
-      document.getElementById('gamePrompt').textContent = prompts[title];
     }
 
-    const peerReplies = [
-      'О, классно! Мне тоже такое нравится 🌿',
-      'Понимаю тебя на 100%, я сам сегодня в тихом режиме 🍵',
-      'Звучит очень уютно ✨',
-      'Не спеши с ответом, я никуда не тороплюсь 🙂'
-    ];
-
-    function sendMessage() {
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      appendChat('me', currentUser, text, false);
-      inp.value = '';
-      setTimeout(() => {
-        const reply = peerReplies[Math.floor(Math.random() * peerReplies.length)];
-        appendChat('peer', '🌙 #8412', reply, false);
-      }, 1100);
+    function clearPaper() {
+      ctx.fillStyle = '#f8f7fc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    function sendSticker(sticker) {
-      appendChat('me', currentUser, sticker, true);
-      setTimeout(() => {
-        appendChat('peer', '🌙 #8412', '🍵', true);
-      }, 900);
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
     }
 
-    function appendChat(who, author, content, isSticker) {
-      const box = document.getElementById('chatBox');
-      const div = document.createElement('div');
-      div.className = `msg ${who}` + (isSticker ? ' sticker-msg' : '');
-      div.innerHTML = isSticker ? content : `<div class="msg-meta">${author}</div>${content}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+    canvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.strokeStyle = penColor;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    window.addEventListener('pointerup', () => { drawing = false; });
+
+    /* Games room: Checkers, Chess, Cards */
+    let currentGame = 'checkers';
+    let board = [];
+    let selectedIdx = null;
+
+    function selectGame(game) {
+      currentGame = game;
+      ['checkers', 'chess', 'cards'].forEach(g => {
+        document.getElementById('g-' + g).classList.toggle('active', g === game);
+      });
+      const isCards = game === 'cards';
+      document.getElementById('boardContainer').style.display = isCards ? 'none' : 'block';
+      document.getElementById('cardsContainer').style.display = isCards ? 'block' : 'none';
+      if (!isCards) resetBoardGame();
+      else resetDeck();
     }
 
+    function resetBoardGame() {
+      selectedIdx = null;
+      board = Array(64).fill('');
+      if (currentGame === 'checkers') {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) {
+              if (r < 3) board[r * 8 + c] = '⚫';
+              if (r > 4) board[r * 8 + c] = '⚪';
+            }
+          }
+        }
+        document.getElementById('gameHint').textContent = 'Checkers: tap a piece, then tap any square.';
+      } else {
+        const backRank = ['♜','♞','♝','♛','♚','♝','♞','♜'];
+        const whiteBack = ['♖','♘','♗','♕','♔','♗','♘','♖'];
+        for (let c = 0; c < 8; c++) {
+          board[c] = backRank[c];
+          board[8 + c] = '♟';
+          board[48 + c] = '♙';
+          board[56 + c] = whiteBack[c];
+        }
+        document.getElementById('gameHint').textContent = 'Chess: tap any piece, then tap a target square.';
+      }
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 64; i++) {
+        const r = Math.floor(i / 8);
+        const c = i % 8;
+        const cell = document.createElement('div');
+        cell.className = `cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}` + (selectedIdx === i ? ' selected' : '');
+        cell.textContent = board[i];
+        cell.onclick = () => onCellClick(i);
+        grid.appendChild(cell);
+      }
+    }
+
+    function onCellClick(idx) {
+      if (selectedIdx === null) {
+        if (board[idx]) {
+          selectedIdx = idx;
+          renderBoard();
+        }
+      } else {
+        if (selectedIdx !== idx) {
+          board[idx] = board[selectedIdx];
+          board[selectedIdx] = '';
+        }
+        selectedIdx = null;
+        renderBoard();
+      }
+    }
+
+    const suits = ['♠', '♥', '♦', '♣'];
+    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let deck = [];
+
+    function resetDeck() {
+      deck = [];
+      for (const s of suits) {
+        for (const r of ranks) deck.push(r + s);
+      }
+      deck.sort(() => Math.random() - 0.5);
+      document.getElementById('drawnCard').textContent = '🂠';
+    }
+
+    function drawCard() {
+      if (!deck.length) resetDeck();
+      const card = deck.pop();
+      const el = document.getElementById('drawnCard');
+      el.textContent = card;
+      el.style.color = (card.includes('♥') || card.includes('♦')) ? '#e11d48' : '#13111c';
+    }
+
+    /* Battery & bot */
     function updateEnergy(val) {
       document.getElementById('energyPercent').textContent = val + '%';
       document.getElementById('batteryFill').style.width = val + '%';
       const advice = document.getElementById('energyAdvice');
-      if (val < 30) {
-        advice.textContent = '⚠️ Низкий заряд: время включить режим тишины, отложить встречи и отдохнуть без чувства вины.';
-      } else if (val < 70) {
-        advice.textContent = '🌿 Средний заряд: отлично подойдёт тихая игра без звонков или чтение.';
-      } else {
-        advice.textContent = '✨ Высокий заряд: есть силы на небольшую встречу или новую игру по интересам!';
-      }
+      if (val < 30) advice.textContent = 'Low battery: rest quietly without guilt.';
+      else if (val < 70) advice.textContent = 'Medium charge: good for a quiet game or drawing.';
+      else advice.textContent = 'High battery: plenty of room for play or calm focus.';
     }
 
     function addEnergyLog() {
       const type = document.getElementById('energyType').value;
-      const note = document.getElementById('energyNote').value.trim();
-      if (!note) return;
-      const hist = document.getElementById('energyHistory');
-      const icon = type === 'drain' ? '🔋➖' : '⚡➕';
+      const note = document.getElementById('energyNote').value.trim() || (type === 'drain' ? 'Social fatigue' : 'Quiet rest');
       const item = document.createElement('div');
-      item.style.padding = '6px 0';
-      item.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
-      item.textContent = `${icon} ${note}`;
-      hist.prepend(item);
+      item.style.padding = '5px 0';
+      item.textContent = `${type === 'drain' ? '🔋➖' : '⚡➕'} ${note}`;
+      document.getElementById('energyHistory').prepend(item);
       document.getElementById('energyNote').value = '';
     }
 
-    const cbtSteps = [
-      'Понял тебя. Давай посмотрим на это спокойно. Первый вопрос: **что в этом общении или моменте прошло хорошо** (даже если это мелочь, например, ты вообще решился написать)?',
-      'Хорошо. Второй вопрос: **что именно тебя больше всего зацепило или встревожило?** С чего ты решил, что всё пошло не так?',
-      'А теперь самый важный вопрос: **какие у тебя есть реальные, железобетонные доказательства** того, что человек подумал о тебе плохо? Не догадки, а именно факты?',
-      'Отлично! И последний шаг: **что полезного можно взять из этой ситуации на будущее**, чтобы закрыть эту вкладку в голове и отпустить её?'
+    const calmSteps = [
+      'What actual facts do you have — not guesses?',
+      'If a close friend felt this way, what calm words would you give them?',
+      'You can close this thought for today. What helps you unwind next?'
     ];
-    let botStep = 0;
+    let calmIdx = 0;
 
-    function sendBotMessage() {
+    function stepBot() {
       const inp = document.getElementById('botInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      appendBot('me', text);
-      inp.value = '';
-
-      setTimeout(() => {
-        if (botStep < cbtSteps.length) {
-          appendBot('peer', cbtSteps[botStep].replace(/\*\*(.*?)\*\*/g, '<b>$1</b>'));
-          botStep++;
-        } else {
-          appendBot('peer', '💛 Ты проделал отличную работу: отделил факты от тревоги. Ситуация разобрана — теперь её можно официально отпустить. Если захочешь разобрать ещё одну мысль, нажми «Начать разбор заново».');
-        }
-      }, 600);
+      if (inp.value.trim()) inp.value = '';
+      document.getElementById('botPrompt').textContent = calmSteps[calmIdx % calmSteps.length];
+      calmIdx++;
     }
 
-    function appendBot(who, html) {
-      const box = document.getElementById('botChat');
-      const div = document.createElement('div');
-      div.className = `msg ${who}`;
-      div.innerHTML = who === 'peer' ? `<div class="msg-meta">🤖 Тихий помощник</div>${html}` : html;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function resetBot() {
-      botStep = 0;
-      const box = document.getElementById('botChat');
-      box.innerHTML = `<div class="msg peer"><div class="msg-meta">🤖 Тихий помощник</div>Давай разберём новую ситуацию. Напиши, что крутится в голове?</div>`;
-    }
-
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('keyup', e => {
-      if (e.key === 'PrintScreen') {
-        document.getElementById('privacyShield').classList.add('active');
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        document.getElementById('privacyShield').classList.add('active');
-      }
-    });
     function hideShield() {
       document.getElementById('privacyShield').classList.remove('active');
     }
+
+    resetBoardGame();
+    resetDeck();
   </script>
 </body>
 </html>
